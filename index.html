@@ -208,6 +208,15 @@
   .daycard.launch{animation:launch .32s var(--ease) forwards!important}
   @keyframes launch{0%{transform:scale(.95)}100%{transform:scale(1.06);opacity:.4}}
 
+  /* súlyváltozás jelzések */
+  .delta{flex:none;font:700 12px var(--mono);border-radius:999px;padding:5px 10px;white-space:nowrap;background:#ffffff10;color:var(--muted);
+    box-shadow:inset 0 0 0 1px #ffffff1a}
+  .delta.up{background:linear-gradient(180deg,#FF7A3D,var(--blaze));color:var(--blaze-ink);box-shadow:inset 0 1px 0 #ffffff70,0 0 16px #FF5A1F80}
+  .enter .delta.up{animation:pop .5s var(--spring) both .5s}
+  .pr-name{font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cel-pr{margin-top:16px;padding:10px 14px;border-radius:16px;background:var(--oat-ink);color:var(--oat);font-weight:800;font-size:14px;
+    animation:pop .5s var(--spring) both .9s}
+
   /* megerősítő panel */
   .sheet-bg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;background:#0D0E11b3;
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .25s ease both}
@@ -449,6 +458,44 @@ function allExerciseNames(s) {
   return [...seen.values()];
 }
 
+function bestWeight(sets) {
+  const ws = (sets || []).map(x => x.weight).filter(w => w !== null && w !== undefined);
+  return ws.length ? Math.max(...ws) : null;
+}
+
+// Súlynövelések és rekordok időrendben. A tervben megadott kezdőértékek számítanak "előzőnek".
+// events: [{date, workoutId, name, from, to, pr}], perWorkout: {workoutId: {gyakorlat: {from, to}}}
+function analyzeProgress(s) {
+  const last = new Map(), all = new Map();
+  for (const d of s.plan) for (const e of d.exercises) {
+    const b = Array.isArray(e.baseline) ? bestWeight(e.baseline) : null;
+    if (b === null) continue;
+    const k = norm(e.name);
+    last.set(k, Math.max(last.has(k) ? last.get(k) : -Infinity, b));
+    all.set(k, Math.max(all.has(k) ? all.get(k) : -Infinity, b));
+  }
+  const events = [], perWorkout = {};
+  const ws = [...s.workouts].sort((a, b) => a.date.localeCompare(b.date));
+  for (const w of ws) {
+    const m = perWorkout[w.id] = {};
+    for (const e of w.exercises) {
+      const k = norm(e.name), best = bestWeight(e.sets);
+      if (best === null) continue;
+      const prev = last.has(k) ? last.get(k) : null, top = all.has(k) ? all.get(k) : null;
+      m[k] = { from: prev, to: best };
+      if (prev !== null && best > prev) events.push({ date: w.date, workoutId: w.id, name: e.name, from: prev, to: best, pr: top === null || best > top });
+      last.set(k, best);
+      if (top === null || best > top) all.set(k, best);
+    }
+  }
+  return { events, perWorkout };
+}
+
+function latestPR(s) {
+  const ev = analyzeProgress(s).events.filter(e => e.pr);
+  return ev.length ? ev[ev.length - 1] : null;
+}
+
 function importState(text) {
   const s = JSON.parse(text);
   if (!isValidState(s)) throw new Error('Érvénytelen fájl');
@@ -458,7 +505,7 @@ function importState(text) {
 
 if (typeof module !== 'undefined') module.exports = {
   defaultState, isValidState, loadState, saveState, parseNum, fmtNum, fmtSets, nextDayIndex, lastSets,
-  startWorkout, addSet, weekdayDayIndex, defaultPlan, addExerciseToCurrent, countDone, finishWorkout, discardWorkout, exerciseHistory,
+  startWorkout, addSet, weekdayDayIndex, defaultPlan, analyzeProgress, latestPR, bestWeight, addExerciseToCurrent, countDone, finishWorkout, discardWorkout, exerciseHistory,
   allExerciseNames, importState, STORAGE_KEY,
 };
 </script>
@@ -586,20 +633,48 @@ function renderToday() {
 }
 
 // ---- Előzmények ----
+function deltaPill(c) {
+  if (!c || c.from === null) return '<span class="delta same">új</span>';
+  const d = Math.round((c.to - c.from) * 100) / 100;
+  if (d > 0) return `<span class="delta up">↑ +${fmtNum(d)} kg</span>`;
+  if (d < 0) return `<span class="delta down">↓ ${fmtNum(Math.abs(d))} kg</span>`;
+  return '<span class="delta same">= ugyanannyi</span>';
+}
+
 function renderHistory() {
   if (!S.workouts.length) return `<h1>Előzmények</h1><div class="card muted">Még nincs elmentett edzés. Az első után itt látod majd.</div>`;
-  const vol = S.workouts.reduce((a, w) => a + w.exercises.reduce((b, e) => b + e.sets.reduce((c, s) => c + (s.weight || 0) * (s.reps || 0), 0), 0), 0);
-  const ws = [...S.workouts].reverse().map(w => `
-    <div class="card">
-      <div class="row between"><div><h2 style="margin:0">${esc(w.dayName)}</h2><div class="muted small">${fmtDate(w.date)}</div></div>
-        <button class="x" data-act="delWorkout" data-id="${esc(w.id)}" aria-label="Törlés">🗑</button></div>
-      ${w.exercises.map(e => `<div class="list-item"><button class="link" data-act="openEx" data-name="${esc(e.name)}">${esc(e.name)}</button>
-        <div class="muted small" style="text-align:right;font-weight:700">${esc(fmtSets(e.sets))}</div></div>`).join('')}
-    </div>`).join('');
+  const { events, perWorkout } = analyzeProgress(S);
+  const w = S.workouts[S.workouts.length - 1];
+  const pr = [...events].reverse().find(ev => ev.pr);
+  const changes = perWorkout[w.id] || {};
+  const rows = w.exercises.map(e => `<div class="list-item">
+      <div style="min-width:0"><button class="link" data-act="openEx" data-name="${esc(e.name)}">${esc(e.name)}</button>
+        <div class="muted small" style="font-weight:700">${esc(fmtSets(e.sets))}</div></div>
+      ${deltaPill(changes[norm(e.name)])}</div>`).join('');
+  const inc = [...events].reverse().slice(0, 15).map(ev => `<div class="list-item">
+      <div style="min-width:0"><button class="link" data-act="openEx" data-name="${esc(ev.name)}">${ev.pr ? '🏆 ' : ''}${esc(ev.name)}</button>
+        <div class="muted small" style="font-weight:700">${fmtDate(ev.date)}</div></div>
+      <div style="text-align:right;flex:none"><div style="font-weight:800">${fmtNum(ev.from)} → <span style="color:#FF6A2E">${fmtNum(ev.to)} kg</span></div>
+        <span class="delta up" style="margin-top:4px;display:inline-block">+${fmtNum(Math.round((ev.to - ev.from) * 100) / 100)} kg</span></div></div>`).join('');
   return `<h1>Előzmények</h1>
-    <div class="stats"><div class="card"><div class="muted small">Edzések</div><div class="stat" data-count="${S.workouts.length}">0</div></div>
-      <div class="card"><div class="muted small">Megmozgatott súly</div><div class="stat"><span data-count="${Math.round(vol / 100) / 10}">0</span><small> t</small></div></div></div>
-    ${ws}`;
+    <div class="stats">
+      <div class="card"><div class="muted small">Edzések</div><div class="stat" data-count="${S.workouts.length}">0</div></div>
+      <div class="card"><div class="muted small">Legutóbbi rekord 🏆</div>
+        ${pr ? `<div class="stat"><span data-count="${pr.to}">0</span><small> kg</small></div>
+          <div class="small pr-name">${esc(pr.name)}</div><div class="muted small" style="font-weight:700">${fmtShort(pr.date)}</div>`
+        : '<div class="stat">–</div><div class="muted small">Még nincs</div>'}</div></div>
+    <div class="card">
+      <div class="row between"><span class="eyebrow">Utolsó edzés</span>
+        <button class="x" data-act="delWorkout" data-id="${esc(w.id)}" aria-label="Törlés">🗑</button></div>
+      <h2 style="margin:6px 0 0;font-size:24px">${esc(w.dayName)}</h2>
+      <div class="muted small" style="font-weight:700;margin-bottom:6px">${fmtDate(w.date)}</div>
+      ${rows}
+    </div>
+    <div class="card">
+      <h2>Súlynövelések</h2>
+      <div class="muted small" style="margin-bottom:4px">Amikor egy gyakorlatnál többet emeltél, mint legutóbb. 🏆 = új személyes rekord.</div>
+      ${inc || '<div class="muted" style="padding:10px 0">Még nincs. Ha egy gyakorlatnál nagyobb súlyt pipálsz ki, mint legutóbb, itt megjelenik.</div>'}
+    </div>`;
 }
 
 // ---- Gyakorlat oldala ----
@@ -695,7 +770,7 @@ function ask(title, text, okLabel = 'Igen') {
 }
 
 // ---- Ünneplés ----
-function celebrate(w) {
+function celebrate(w, prs = []) {
   const sets = w.exercises.reduce((a, e) => a + e.sets.length, 0);
   const vol = w.exercises.reduce((a, e) => a + e.sets.reduce((b, s) => b + (s.weight || 0) * (s.reps || 0), 0), 0);
   const el = document.createElement('div');
@@ -704,6 +779,7 @@ function celebrate(w) {
       <div class="cel-check"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M10 21l7 7 13-15" fill="none" stroke="#1A0D07" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h1>Szép munka!</h1><div class="muted" style="font-weight:700">${esc(w.dayName)} kész</div>
       <div class="cel-stats"><div><b data-count="${sets}">0</b><span>sorozat</span></div><div><b data-count="${Math.round(vol)}">0</b><span>kg összesen</span></div></div>
+      ${prs.length ? `<div class="cel-pr">🏆 Új rekord: ${esc(prs[0].name)} – ${fmtNum(prs[0].to)} kg${prs.length > 1 ? ` (+${prs.length - 1} további)` : ''}</div>` : ''}
     </div>`;
   document.body.appendChild(el);
   el.querySelectorAll('[data-count]').forEach(b => {
@@ -797,7 +873,7 @@ app.addEventListener('click', e => {
       const id = S.current && S.current.id;
       if (!finishWorkout(S)) { toast('Pipálj ki legalább egy sorozatot'); return; }
       persist(); render(true);
-      celebrate(S.workouts.find(w => w.id === id));
+      celebrate(S.workouts.find(w => w.id === id), analyzeProgress(S).events.filter(ev => ev.workoutId === id && ev.pr));
       return;
     }
     case 'discard':
