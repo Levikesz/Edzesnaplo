@@ -251,6 +251,23 @@
   @keyframes calIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
   .cal-nav{font-size:24px;width:40px;height:40px;border-radius:50%;background:#ffffff0d}
 
+  /* mell–hát egyensúly */
+  .balbar{display:flex;gap:4px;height:18px;margin:14px 0 12px;border-radius:99px;overflow:hidden;background:#00000055;box-shadow:inset 0 1px 3px #000a}
+  .balbar i{display:block;width:var(--w);border-radius:99px;transform-origin:left;animation:growX .9s var(--spring) both;animation-delay:calc(250ms + var(--d))}
+  @keyframes growX{from{transform:scaleX(0)}to{transform:none}}
+  .seg-mell{background:linear-gradient(180deg,#FF7A3D,var(--blaze));box-shadow:0 0 14px #FF5A1F99}
+  .seg-hat{background:linear-gradient(180deg,#FFFDF6,var(--oat))}
+  .seg-other{background:linear-gradient(180deg,#9AA0AC,#6E7480)}
+  .bal-item{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:15px}
+  .bal-item .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .bal-num{margin-left:auto;color:var(--muted);font-weight:700;font-size:13px}
+  .bal-pct{min-width:46px;text-align:right;font:800 16px var(--head)}
+  .bal-msg{margin-top:12px;padding:12px 14px;border-radius:16px;font-size:14px;font-weight:600;line-height:1.4}
+  .bal-msg b{display:block;font:700 15px var(--head);margin-bottom:2px}
+  .bal-msg.ok{background:#3DDC8414;box-shadow:inset 0 0 0 1px #3DDC8440} .bal-msg.ok b{color:#5BE39A}
+  .bal-msg.warn{background:#FF5A1F14;box-shadow:inset 0 0 0 1px #FF5A1F55} .bal-msg.warn b{color:#FF8A5C}
+  .bal-msg.info{background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff1a;color:var(--muted)}
+
   /* rekordok */
   .pr-form{display:grid;grid-template-columns:1fr 92px 78px;gap:6px}
   .pr-item{padding:12px 0;border-top:1px solid var(--line)}
@@ -673,6 +690,35 @@ function dayDetails(s, key) {
   return { workouts, prs: s.prs.filter(p => dayKey(p.date) === key), bw: s.bodyweight.find(b => dayKey(b.date) === key) || null };
 }
 
+// ---- Mell–Hát egyensúly ----
+// "Mell 1" -> "Mell", "Hát 2" -> "Hát"
+function dayGroup(name) {
+  const w = String(name || '').trim().split(/\s+/)[0] || 'Egyéb';
+  return w[0].toUpperCase() + w.slice(1).toLowerCase();
+}
+
+// Az utolsó N nap elvégzett sorozatai csoportonként; verdict: 'balanced' | 'more_mell' | 'more_hat' | null
+function muscleBalance(s, now = new Date(), days = 28) {
+  const from = new Date(now); from.setDate(from.getDate() - days);
+  const m = new Map();
+  for (const w of s.workouts) {
+    const d = new Date(w.date);
+    if (d < from || d > now) continue;
+    const g = dayGroup(w.dayName), n = w.exercises.reduce((a, e) => a + e.sets.length, 0);
+    m.set(g, (m.get(g) || 0) + n);
+  }
+  const total = [...m.values()].reduce((a, b) => a + b, 0);
+  const groups = [...m.entries()].map(([name, sets]) => ({ name, sets, pct: total ? Math.round(sets / total * 100) : 0 }))
+    .sort((a, b) => b.sets - a.sets);
+  const mell = m.get('Mell') || 0, hat = m.get('Hát') || 0;
+  let verdict = null, ratio = null;
+  if (mell && hat) {
+    ratio = mell / (mell + hat);
+    verdict = Math.abs(ratio - 0.5) <= 0.05 ? 'balanced' : ratio > 0.5 ? 'more_mell' : 'more_hat';
+  }
+  return { total, groups, verdict, ratio, mell, hat, days };
+}
+
 function importState(text) {
   const s = JSON.parse(text);
   if (!isValidState(s)) throw new Error('Érvénytelen fájl');
@@ -684,7 +730,7 @@ function importState(text) {
 if (typeof module !== 'undefined') module.exports = {
   defaultState, isValidState, loadState, saveState, parseNum, fmtNum, fmtSets, nextDayIndex, lastSets,
   startWorkout, addSet, weekdayDayIndex, defaultPlan, analyzeProgress, latestPR, bestWeight, addExerciseToCurrent, countDone, finishWorkout, discardWorkout, exerciseHistory,
-  allExerciseNames, importState, STORAGE_KEY, ensureExtras, suggestIncrease, applyIncrease, workoutDays, weekStreak, monthCount, setBodyweight, addPR, groupedPRs, mondayOf, dayKey, dayAbbr, calendarInfo, dayDetails,
+  allExerciseNames, importState, STORAGE_KEY, ensureExtras, suggestIncrease, applyIncrease, workoutDays, weekStreak, monthCount, setBodyweight, addPR, groupedPRs, mondayOf, dayKey, dayAbbr, calendarInfo, dayDetails, dayGroup, muscleBalance,
 };
 </script>
 
@@ -926,6 +972,24 @@ function renderDayDetail() {
     ${ws || '<div class="muted" style="padding:10px 0 4px">Ezen a napon nem edzettél.</div>'}${prs}${bw}`;
 }
 
+function renderBalance() {
+  const b = muscleBalance(S);
+  if (!b.total) return `<h2>Mell – Hát egyensúly</h2><div class="muted" style="padding:6px 0">Az utolsó 4 hétben még nincs edzés. Ha lesz, itt látod, mennyi jutott mellre és mennyi hátra.</div>`;
+  const color = g => g === 'Mell' ? 'seg-mell' : g === 'Hát' ? 'seg-hat' : 'seg-other';
+  const segs = b.groups.map((g, i) => `<i class="${color(g.name)}" style="--w:${g.sets / b.total * 100}%;--d:${i * 120}ms"></i>`).join('');
+  const legend = b.groups.map(g => `<div class="bal-item"><span class="dot ${color(g.name)}"></span><b>${esc(g.name)}</b>
+      <span class="bal-num">${g.sets} sorozat</span><span class="bal-pct">${g.pct}%</span></div>`).join('');
+  const diff = Math.abs(b.mell - b.hat);
+  const msg = b.verdict === 'balanced' ? ['ok', '✓ Kiegyensúlyozott', 'A mell és a hát nagyjából ugyanannyit kap. Így tovább!']
+    : b.verdict === 'more_mell' ? ['warn', '⚠ Több a mell', `${diff} sorozattal több ment mellre. Egy-két plusz hátas sorozat kiegyenlítené.`]
+    : b.verdict === 'more_hat' ? ['warn', '⚠ Több a hát', `${diff} sorozattal több ment hátra. Egy-két plusz mellas sorozat kiegyenlítené.`]
+    : ['info', 'Még nincs összevetés', 'Ha mellet és hátat is edzel 4 héten belül, itt összeveti őket.'];
+  return `<div class="row between"><h2 style="margin:0">Mell – Hát egyensúly</h2><span class="pill">utolsó 4 hét</span></div>
+    <div class="balbar">${segs}</div>
+    ${legend}
+    <div class="bal-msg ${msg[0]}"><b>${msg[1]}</b><div>${msg[2]}</div></div>`;
+}
+
 function renderProgress() {
   const now = new Date(), streak = weekStreak(S);
   const bw = S.bodyweight, cur = bw.length ? bw[bw.length - 1] : null, firstBw = bw.length ? bw[0] : null;
@@ -946,6 +1010,7 @@ function renderProgress() {
       <div class="card"><div class="muted small">Testsúly</div><div class="stat">${cur ? `<span data-count="${cur.kg}">0</span><small> kg</small>` : '–'}</div>
         <div class="muted small" style="font-weight:700">${diff === null ? (cur ? fmtShort(cur.date) : 'írd be lent') : `${diff > 0 ? '+' : ''}${fmtNum(diff)} kg az első óta`}</div></div>
     </div>
+    <div class="card">${renderBalance()}</div>
     <div class="card" id="calCard">${renderCalendar()}</div>
     <div class="card" id="dayDetail">${renderDayDetail()}</div>
     <div class="card">
