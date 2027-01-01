@@ -43,7 +43,7 @@
   html{background:var(--bg);color-scheme:dark;overscroll-behavior-y:none}
   html,body{margin:0;color:var(--text);font:500 16px/1.45 var(--body)}
   body{background:transparent;isolation:isolate;min-height:100vh}
-  body{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 104px);overflow-x:hidden}
+  body{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 116px);overflow-x:hidden}
   body::before{content:"";position:fixed;z-index:-1;width:520px;height:520px;right:-220px;top:-240px;border-radius:50%;
     background:radial-gradient(circle,#FF5A1F70 0%,#FF5A1F00 65%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
   body::after{content:"";position:fixed;z-index:-1;width:600px;height:600px;left:-260px;bottom:-260px;border-radius:50%;
@@ -111,10 +111,12 @@
     transition:width .6s var(--spring)}
   .tabs{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;
     background:linear-gradient(160deg,#ffffff1c,#ffffff08);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
-    border:1px solid #ffffff24;border-radius:999px;padding:6px;box-shadow:inset 0 1px 0 #ffffff33,0 14px 36px #000c}
-  .tabs .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:999px;background:var(--oat);box-shadow:inset 0 1px 0 #fff,0 4px 18px #0008;
+    border:1px solid #ffffff24;border-radius:26px;padding:6px;box-shadow:inset 0 1px 0 #ffffff33,0 14px 36px #000c}
+  .tabs .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:20px;background:var(--oat);box-shadow:inset 0 1px 0 #fff,0 4px 18px #0008;
     transition:transform .55s var(--spring)}
-  .tabs button{position:relative;z-index:1;flex:1;background:none;box-shadow:none;color:var(--muted);padding:12px 2px;font:600 13px var(--body)}
+  .tabs button{position:relative;z-index:1;flex:1;background:none;box-shadow:none;color:var(--muted);padding:7px 2px 6px;font:700 11px var(--body);display:flex;flex-direction:column;align-items:center;gap:3px}
+  .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .tabs circle[r="1.2"]{fill:currentColor;stroke:none}
   .tabs button.on{color:var(--oat-ink);font-weight:800}
   .list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
   .list-item:first-of-type{border-top:0}
@@ -167,7 +169,7 @@
 
   /* edzésválasztó kártyák */
   .daygrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .daycard{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:200px;padding:16px 14px 14px;
+  .daycard{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:168px;padding:16px 14px 14px;
     border-radius:26px;color:var(--text);font:inherit;background:var(--glass);border:1px solid #ffffff1f;overflow:hidden;
     backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
     box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -1px 0 #00000040,0 18px 40px #00000073}
@@ -191,7 +193,10 @@
   .dc-list div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .daycard.sug .dc-list{color:#4a463e}
   .dc-more{font-family:var(--mono);font-size:11px;margin-top:2px}
-  .dc-foot{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:12px;font:700 12px var(--mono);color:var(--muted)}
+  .dc-sub{font-size:14px;font-weight:700;color:var(--muted)} .daycard.sug .dc-sub{color:var(--oat-muted)}
+  .dc-foot{margin-top:auto!important;padding-top:12px;width:100%;white-space:nowrap;display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:6px;font:700 13px var(--body);color:var(--muted)}
+  .dc-foot>span:first-child{overflow:hidden;text-overflow:ellipsis}
+  .dc-go{flex:none}
   .daycard.sug .dc-foot{color:var(--oat-muted)}
   .dc-go{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:var(--text);background:#ffffff14;
     box-shadow:inset 0 0 0 1px #ffffff26;transition:transform .3s var(--spring)}
@@ -268,6 +273,36 @@
   .bal-msg.warn{background:#FF5A1F14;box-shadow:inset 0 0 0 1px #FF5A1F55} .bal-msg.warn b{color:#FF8A5C}
   .bal-msg.info{background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff1a;color:var(--muted)}
 
+  /* egyszerűsítés */
+  .hint{font-size:14px;font-weight:600;color:var(--muted);margin:4px 0 16px}
+  button.dim{color:var(--muted)}
+  .sethead{margin-top:12px}
+  .sethead div{font:700 11px var(--body);color:var(--muted);text-align:center}
+  .sethead div:nth-child(2),.sethead div:nth-child(3){text-align:left;padding-left:12px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;margin:-4px 0 14px;border-radius:16px;background:#ffffff0a;box-shadow:inset 0 0 0 1px #ffffff14}
+  .seg button{padding:10px 2px;border-radius:12px;background:none;box-shadow:none;color:var(--muted);font:700 13px var(--body)}
+  .seg button.on{background:var(--card2);color:var(--text);box-shadow:inset 0 1px 0 #ffffff26,0 2px 10px #0006}
+  .subin>*{animation:rise .45s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms)}
+  #addExBox.fresh{animation:rise .4s var(--ease) both}
+
+  /* kompakt elemek */
+  .center{display:flex;justify-content:center;margin-top:12px}
+  .small-btn{padding:9px 16px;font-size:14px}
+  .textlink{background:none;box-shadow:none;padding:10px;color:var(--muted);font:600 14px var(--body);text-decoration:underline;text-underline-offset:3px}
+  .setrow input{text-align:center;padding:10px 6px}
+  .sethead div:nth-child(2),.sethead div:nth-child(3){text-align:center!important;padding-left:0!important}
+  .pr-strip{display:flex;align-items:center;gap:12px;padding:12px 16px}
+  .pr-ico{font-size:24px;filter:drop-shadow(0 0 8px #FFC14D99)}
+  .pr-line{font:700 16px var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pr-val{margin-left:auto;font:800 26px var(--head);color:#FF6A2E;text-shadow:0 0 18px #FF5A1F70;white-space:nowrap}
+  .pr-val small{font:700 12px var(--body);color:var(--muted);text-shadow:none}
+  .plan-day{padding:14px 16px}
+  .pd-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0;background:none;box-shadow:none;border-radius:0;text-align:left;color:var(--text)}
+  .pd-name{font:700 18px var(--head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chev{font-size:24px;color:var(--muted);transition:transform .35s var(--spring)}
+  .plan-day.open .chev{transform:rotate(90deg);color:var(--blaze)}
+  .pd-body{animation:rise .4s var(--ease) both}
+
   /* rekordok */
   .pr-form{display:grid;grid-template-columns:1fr 92px 78px;gap:6px}
   .pr-item{padding:12px 0;border-top:1px solid var(--line)}
@@ -301,10 +336,10 @@
 <div id="app"></div>
 <nav class="tabs" id="tabs">
   <div class="ind" id="ind"></div>
-  <button data-tab="ma">Ma</button>
-  <button data-tab="elozmenyek">Előzmények</button>
-  <button data-tab="haladas">Haladás</button>
-  <button data-tab="terv">Terv</button>
+  <button data-tab="ma"><svg viewBox="0 0 24 24"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg><span>Ma</span></button>
+  <button data-tab="elozmenyek"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Előzmények</span></button>
+  <button data-tab="haladas"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-7"/><path d="M15 8h5v5"/></svg><span>Haladás</span></button>
+  <button data-tab="terv"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span>Terv</span></button>
 </nav>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
 
@@ -809,44 +844,45 @@ function renderToday() {
   const c = S.current;
   if (!c) {
     if (!S.plan.length) return `<h1>Ma</h1><div class="card muted">Még nincs edzésnap a tervben.</div>
-      <div class="daygrid"><button class="daycard add" data-act="newDay"><div class="plus">+</div><div class="dc-name">Új edzés</div></button></div>`;
+      <div class="center"><button class="ghost small-btn" data-act="newDay">+ Új edzés</button></div>`;
     const sug = nextDayIndex(S), wk = weekdayDayIndex(S);
     const lastDone = name => { for (let k = S.workouts.length - 1; k >= 0; k--) if (norm(S.workouts[k].dayName) === norm(name)) return S.workouts[k].date; return null; };
     const cards = S.plan.map((d, j) => {
-      const last = lastDone(d.name), more = d.exercises.length - 3;
+      const last = lastDone(d.name);
       const due = d.exercises.filter(e => suggestIncrease(S, e.name, j)).length;
       return `<div class="daycard ${j === sug ? 'sug' : ''}" role="button" tabindex="0" data-act="start" data-day="${j}">
         <button class="dc-del" data-act="delDay" data-day="${j}" aria-label="Edzés törlése">✕</button>
-        ${j === sug ? `<span class="eyebrow">${wk === j ? 'Ma' : 'Következő'}</span>` : `<span class="dc-meta">${d.exercises.length} gyakorlat</span>`}
+        <span class="eyebrow" ${j === sug ? '' : 'style="visibility:hidden"'}>${wk === j ? 'Ma' : 'Következő'}</span>
         <div class="dc-name">${esc(d.name)}</div>
-        ${j === sug ? `<span class="dc-meta">${d.exercises.length} gyakorlat</span>` : ''}
-        <div class="dc-list">${d.exercises.slice(0, 3).map(e => `<div>${esc(e.name)}</div>`).join('')}${more > 0 ? `<div class="dc-more">+${more} további</div>` : ''}</div>
+        <div class="dc-sub">${d.exercises.length} gyakorlat</div>
         ${due ? `<div class="dc-due">↑ ${due} emelés esedékes</div>` : ''}
-        <div class="dc-foot"><span>${last ? fmtShort(last) : 'Még nem volt'}</span><span class="dc-go">→</span></div>
+        <div class="dc-foot"><span>${last ? 'Utoljára ' + new Date(last).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' }) : 'Még nem volt'}</span><span class="dc-go">→</span></div>
       </div>`;
     }).join('');
     const now = new Date().toLocaleDateString('hu-HU', { month: 'long', day: 'numeric', weekday: 'long' });
-    return `<div><h1 style="margin-bottom:4px">Ma</h1><div class="muted small" style="font-weight:700;margin-bottom:16px">${now} · Mit edzel ma?</div></div>
+    return `<div><h1 style="margin-bottom:4px">Ma</h1><div class="muted small" style="font-weight:700;margin-bottom:16px">${now}</div><div class="hint">Koppints arra az edzésre, amit ma csinálsz.</div></div>
       <div class="daygrid">${cards}
-        <button class="daycard add" data-act="newDay"><div class="plus">+</div><div class="dc-name">Új edzés</div><div class="dc-meta">Új nap a tervbe</div></button>
-      </div>`;
+      </div>
+      <div class="center"><button class="ghost small-btn" data-act="newDay">+ Új edzés</button></div>`;
   }
   const cards = c.exercises.map((e, ei) => {
     const last = lastSets(S, e.name, c.dayIdx);
     const sets = e.sets.map((st, si) => `
       <div class="setrow ${st.done ? 'done' : ''}">
         <div class="n">${si + 1}</div>
-        <div class="unit"><input inputmode="decimal" placeholder="súly" value="${st.weight === null ? '' : fmtNum(st.weight)}" data-ex="${ei}" data-set="${si}" data-field="weight"><span>kg</span></div>
-        <div class="unit"><input inputmode="numeric" placeholder="ism." value="${st.reps === null ? '' : st.reps}" data-ex="${ei}" data-set="${si}" data-field="reps"><span>ism.</span></div>
+        <input inputmode="decimal" placeholder="–" value="${st.weight === null ? '' : fmtNum(st.weight)}" data-ex="${ei}" data-set="${si}" data-field="weight">
+        <input inputmode="numeric" placeholder="–" value="${st.reps === null ? '' : st.reps}" data-ex="${ei}" data-set="${si}" data-field="reps">
         <button class="check ${st.done ? 'on' : ''}" data-act="toggle" data-ex="${ei}" data-set="${si}" aria-label="Kész">✓</button>
       </div>`).join('');
     return `<div class="card excard" data-ex="${ei}">
-      <div class="row between"><button class="link" data-act="openEx" data-name="${esc(e.name)}">${esc(e.name)} ›</button>
-        <div class="row" style="gap:2px"><span class="badge">Kész</span><button class="x" data-act="delSet" data-ex="${ei}" aria-label="Utolsó sorozat törlése">−</button></div></div>
-      <div class="muted small">${last ? 'Múltkor: ' + esc(fmtSets(last)) : 'Még nincs korábbi eredmény'}</div>
+      <div class="row between"><button class="link" data-act="openEx" data-name="${esc(e.name)}">${esc(e.name)}</button>
+        <span class="badge">Kész</span></div>
+      <div class="muted small" style="margin-top:2px">${last ? 'Múltkor: <b style="color:var(--text)">' + esc(fmtSets(last)) + '</b>' : 'Még nincs korábbi eredmény'}</div>
+      <div class="setrow sethead"><div>#</div><div>Súly (kg)</div><div>Ismétlés</div><div></div></div>
       ${suggestBox(e, ei, c.dayIdx)}
       ${sets}
-      <button class="ghost" style="margin-top:12px" data-act="addSet" data-ex="${ei}">+ Sorozat</button>
+      <div class="row" style="margin-top:10px;gap:6px"><button class="ghost small-btn" data-act="addSet" data-ex="${ei}">+ Sorozat</button>
+        <button class="ghost small-btn dim" data-act="delSet" data-ex="${ei}">− Sorozat</button></div>
     </div>`;
   }).join('');
   return `<div><span class="eyebrow">Edzés folyamatban</span>
@@ -854,11 +890,12 @@ function renderToday() {
       <div class="row between"><div class="muted small">${fmtDate(c.date)}</div><span class="pill" id="progText"></span></div>
       <div class="progress" style="margin-top:10px"><i id="progBar"></i></div></div>
     ${cards}
-    <div class="card"><div class="row"><input id="newEx" placeholder="Extra gyakorlat neve" list="exNames">
+    <div class="center" style="margin:-2px 0 12px"><button class="ghost small-btn" id="addExBtn" data-act="showAddEx">+ Gyakorlat hozzáadása</button></div>
+    <div class="card" id="addExBox" hidden><div class="row"><input id="newEx" placeholder="Gyakorlat neve" list="exNames">
       <button class="ghost" data-act="addEx">Hozzáad</button></div>
       <datalist id="exNames">${allExerciseNames(S).map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
     <button class="primary full" data-act="finish">Edzés befejezése</button>
-    <button class="danger full" style="margin-top:6px" data-act="discard">Edzés elvetése</button>`;
+    <div class="center"><button class="textlink" data-act="discard">Edzés elvetése</button></div>`;
 }
 
 function suggestBox(e, ei, dayIdx) {
@@ -889,18 +926,14 @@ function renderHistory() {
       <div style="min-width:0"><button class="link" data-act="openEx" data-name="${esc(e.name)}">${esc(e.name)}</button>
         <div class="muted small" style="font-weight:700">${esc(fmtSets(e.sets))}</div></div>
       ${deltaPill(changes[norm(e.name)])}</div>`).join('');
-  const inc = [...events].reverse().slice(0, 15).map(ev => `<div class="list-item">
+  const short = d => new Date(d).toLocaleDateString('hu-HU', { month: 'short', day: 'numeric' });
+  const inc = [...events].reverse().slice(0, 8).map(ev => `<div class="list-item">
       <div style="min-width:0"><button class="link" data-act="openEx" data-name="${esc(ev.name)}">${ev.pr ? '🏆 ' : ''}${esc(ev.name)}</button>
-        <div class="muted small" style="font-weight:700">${fmtDate(ev.date)}</div></div>
-      <div style="text-align:right;flex:none"><div style="font-weight:800">${fmtNum(ev.from)} → <span style="color:#FF6A2E">${fmtNum(ev.to)} kg</span></div>
-        <span class="delta up" style="margin-top:4px;display:inline-block">+${fmtNum(Math.round((ev.to - ev.from) * 100) / 100)} kg</span></div></div>`).join('');
-  return `<h1>Előzmények</h1>
-    <div class="stats">
-      <div class="card"><div class="muted small">Edzések</div><div class="stat" data-count="${S.workouts.length}">0</div></div>
-      <div class="card"><div class="muted small">Legutóbbi rekord 🏆</div>
-        ${pr ? `<div class="stat"><span data-count="${pr.to}">0</span><small> kg</small></div>
-          <div class="small pr-name">${esc(pr.name)}</div><div class="muted small" style="font-weight:700">${fmtShort(pr.date)}</div>`
-        : '<div class="stat">–</div><div class="muted small">Még nincs</div>'}</div></div>
+        <div class="muted small" style="font-weight:700">${fmtNum(ev.from)} → ${fmtNum(ev.to)} kg · ${short(ev.date)}</div></div>
+      <span class="delta up">+${fmtNum(Math.round((ev.to - ev.from) * 100) / 100)} kg</span></div>`).join('');
+  return `<div><h1 style="margin-bottom:4px">Előzmények</h1><div class="hint">Az utolsó edzésed és a súlynöveléseid.</div></div>
+    ${pr ? `<div class="card pr-strip"><span class="pr-ico">🏆</span><div style="min-width:0"><div class="muted small" style="font-weight:700">Legutóbbi rekord · ${short(pr.date)}</div>
+        <div class="pr-line">${esc(pr.name)}</div></div><div class="pr-val">${fmtNum(pr.to)}<small> kg</small></div></div>` : ''}
     <div class="card">
       <div class="row between"><span class="eyebrow">Utolsó edzés</span>
         <button class="x" data-act="delWorkout" data-id="${esc(w.id)}" aria-label="Törlés">🗑</button></div>
@@ -910,7 +943,7 @@ function renderHistory() {
     </div>
     <div class="card">
       <h2>Súlynövelések</h2>
-      <div class="muted small" style="margin-bottom:4px">Amikor egy gyakorlatnál többet emeltél, mint legutóbb. 🏆 = új személyes rekord.</div>
+      <div class="muted small" style="margin-bottom:4px">🏆 = új személyes rekord</div>
       ${inc || '<div class="muted" style="padding:10px 0">Még nincs. Ha egy gyakorlatnál nagyobb súlyt pipálsz ki, mint legutóbb, itt megjelenik.</div>'}
     </div>`;
 }
@@ -1003,33 +1036,39 @@ function renderProgress() {
           <button class="x" data-act="delPR" data-id="${esc(g.best.id)}" aria-label="Törlés">✕</button></div></div>
       ${g.entries.length > 1 ? `<div class="pr-older">Korábban: ${g.entries.slice(1, 4).map(e => `${fmtNum(e.weight)} kg${e.reps > 1 ? '×' + e.reps : ''} <span>(${fmtShort(e.date)})</span>`).join(', ')}</div>` : ''}
     </div>`).join('');
-  return `<h1>Haladás</h1>
-    <div class="stats">
+  const SUBS = [['osszkep', 'Összkép'], ['naptar', 'Naptár'], ['rekordok', 'Rekordok'], ['testsuly', 'Testsúly']];
+  const sub = view.sub || 'osszkep';
+  const seg = `<div class="seg">${SUBS.map(([k, l]) => `<button class="${k === sub ? 'on' : ''}" data-act="sub" data-sub="${k}">${l}</button>`).join('')}</div>`;
+  let body = '';
+  if (sub === 'osszkep') body = `<div class="stats">
       <div class="card"><div class="muted small">Heti sorozat 🔥</div><div class="stat"><span data-count="${streak}">0</span><small> hét</small></div>
         <div class="muted small" style="font-weight:700">${streak ? 'egymás után edzettél' : 'edz ezen a héten!'}</div></div>
       <div class="card"><div class="muted small">Testsúly</div><div class="stat">${cur ? `<span data-count="${cur.kg}">0</span><small> kg</small>` : '–'}</div>
-        <div class="muted small" style="font-weight:700">${diff === null ? (cur ? fmtShort(cur.date) : 'írd be lent') : `${diff > 0 ? '+' : ''}${fmtNum(diff)} kg az első óta`}</div></div>
+        <div class="muted small" style="font-weight:700">${diff === null ? (cur ? fmtShort(cur.date) : 'még nincs mérés') : `${diff > 0 ? '+' : ''}${fmtNum(diff)} kg az első óta`}</div></div>
     </div>
-    <div class="card">${renderBalance()}</div>
-    <div class="card" id="calCard">${renderCalendar()}</div>
-    <div class="card" id="dayDetail">${renderDayDetail()}</div>
-    <div class="card">
+    <div class="card">${renderBalance()}</div>`;
+  else if (sub === 'naptar') body = `<div class="card" id="calCard">${renderCalendar()}</div>
+    <div class="card" id="dayDetail">${renderDayDetail()}</div>`;
+  else if (sub === 'rekordok') body = `<div class="card">
       <h2>Rekordjaim 🏆</h2>
-      <div class="muted small" style="margin-bottom:10px">Ide írd be a maxaidat, pl. fekvenyomás 70 kg × 1.</div>
+      <div class="muted small" style="margin-bottom:10px">Írd be a maxaidat, pl. fekvenyomás 70 kg × 1.</div>
       <div class="pr-form"><input id="prName" placeholder="Gyakorlat" list="prNames">
         <div class="unit"><input id="prW" inputmode="decimal" placeholder="súly"><span>kg</span></div>
         <div class="unit"><input id="prR" inputmode="numeric" placeholder="1"><span>ism.</span></div></div>
       <datalist id="prNames">${allExerciseNames(S).map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <button class="primary full" style="margin-top:10px" data-act="addPR">Rekord mentése</button>
       ${prs ? `<div style="margin-top:8px">${prs}</div>` : '<div class="muted" style="padding:12px 0 2px">Még nincs beírt rekord.</div>'}
-    </div>
-    <div class="card">
+    </div>`;
+  else body = `<div class="card">
       <h2>Testsúly</h2>
       <div class="row"><div class="unit" style="flex:1"><input id="bwIn" inputmode="decimal" placeholder="Mai testsúly"><span>kg</span></div>
         <button class="ghost" data-act="addBw">Mentés</button></div>
       ${renderChart(bw.map(b => ({ date: b.date, best: b.kg })), 'A grafikonhoz legalább 2 mérés kell, különböző napokon.')}
       ${bwRows}
     </div>`;
+  return `<h1>Haladás</h1>
+    ${seg}
+    <div class="subbody">${body}</div>`;
 }
 
 // ---- Gyakorlat oldala ----
@@ -1069,33 +1108,37 @@ function renderExercise(name) {
 
 // ---- Terv ----
 function renderPlan() {
-  const days = S.plan.map((d, di) => `
-    <div class="card">
-      <div class="row"><input value="${esc(d.name)}" data-plan="day" data-day="${di}" aria-label="Nap neve" style="font-family:var(--head);font-weight:700">
-        <button class="x" data-act="delDay" data-day="${di}" aria-label="Nap törlése">🗑</button></div>
-      <div class="planex muted small" style="margin-top:12px;font-weight:700"><div>Gyakorlat</div><div style="text-align:center">Sor.</div><div style="text-align:center">Ism.</div><div></div></div>
-      ${d.exercises.map((e, ei) => `<div class="planex">
-        <input value="${esc(e.name)}" data-plan="name" data-day="${di}" data-ex="${ei}" placeholder="Gyakorlat neve">
-        <input inputmode="numeric" value="${e.sets}" data-plan="sets" data-day="${di}" data-ex="${ei}">
-        <input inputmode="numeric" value="${e.reps ?? ''}" data-plan="reps" data-day="${di}" data-ex="${ei}">
-        <button class="x" data-act="delPlanEx" data-day="${di}" data-ex="${ei}" aria-label="Törlés">✕</button></div>`).join('')}
-      <button class="ghost" style="margin-top:12px" data-act="addPlanEx" data-day="${di}">+ Gyakorlat</button>
-    </div>`).join('');
+  const days = S.plan.map((d, di) => {
+    const open = view.openDay === di;
+    return `<div class="card plan-day ${open ? 'open' : ''}">
+      <button class="pd-head" data-act="toggleDay" data-day="${di}">
+        <div style="min-width:0"><div class="pd-name">${esc(d.name) || 'Névtelen nap'}</div>
+          <div class="muted small" style="font-weight:700">${d.exercises.length} gyakorlat</div></div>
+        <span class="chev">›</span></button>
+      ${open ? `<div class="pd-body">
+        <div class="row" style="margin-top:12px"><input value="${esc(d.name)}" data-plan="day" data-day="${di}" aria-label="Nap neve" placeholder="Nap neve" style="font-family:var(--head);font-weight:700">
+          <button class="x" data-act="delDay" data-day="${di}" aria-label="Nap törlése">🗑</button></div>
+        <div class="planex muted small" style="margin-top:12px;font-weight:700"><div>Gyakorlat</div><div style="text-align:center">Sor.</div><div style="text-align:center">Ism.</div><div></div></div>
+        ${d.exercises.map((e, ei) => `<div class="planex">
+          <input value="${esc(e.name)}" data-plan="name" data-day="${di}" data-ex="${ei}" placeholder="Gyakorlat neve">
+          <input inputmode="numeric" value="${e.sets}" data-plan="sets" data-day="${di}" data-ex="${ei}">
+          <input inputmode="numeric" value="${e.reps ?? ''}" data-plan="reps" data-day="${di}" data-ex="${ei}">
+          <button class="x" data-act="delPlanEx" data-day="${di}" data-ex="${ei}" aria-label="Törlés">✕</button></div>`).join('')}
+        <button class="ghost small-btn" style="margin-top:12px" data-act="addPlanEx" data-day="${di}">+ Gyakorlat</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
   const next = nextDayIndex(S);
   return `<h1>Terv</h1>
-    <div class="muted small" style="margin:-8px 0 14px;font-weight:600">Ha egy nap neve a hét egy napja, azon a napon azt kapod. Különben sorban jönnek. Következő: <b style="color:var(--blaze)">${next >= 0 ? esc(S.plan[next].name) : '–'}</b></div>
+    <div class="hint" style="margin:-8px 0 14px">Koppints egy napra a szerkesztéshez. Következő: <b style="color:var(--blaze)">${next >= 0 ? esc(S.plan[next].name) : '–'}</b></div>
     ${days}
-    <button class="full ghost" data-act="addDay">+ Új nap</button>
+    <div class="center"><button class="ghost small-btn" data-act="addDay">+ Új nap</button></div>
     <div class="card" style="margin-top:20px">
-      <h2>Saját edzésterv</h2>
-      <div class="muted small" style="margin-bottom:12px">Betölti a Mell 1, Hát 1, Mell 2, Hát 2 tervedet a jegyzetedből. A mostani terv helyére kerül, az elmentett edzéseid megmaradnak.</div>
-      <button class="primary full" data-act="loadPlan">Terv betöltése</button>
-    </div>
-    <div class="card" style="margin-top:20px">
-      <h2>Biztonsági mentés</h2>
-      <div class="muted small" style="margin-bottom:12px">Az adatok csak ezen a telefonon vannak. Időnként mentsd ki őket fájlba (pl. iCloud Drive-ra).</div>
-      <div class="stack"><button class="full" data-act="export">Exportálás fájlba</button>
-      <button class="full ghost" data-act="import">Importálás fájlból</button></div>
+      <h2>Mentés</h2>
+      <div class="muted small" style="margin-bottom:12px">Az adataid csak ezen a telefonon vannak, időnként mentsd ki őket.</div>
+      <div class="row" style="gap:8px"><button style="flex:1" data-act="export">Mentés fájlba</button>
+        <button class="ghost" style="flex:1" data-act="import">Visszatöltés</button></div>
+      <div class="center" style="margin-top:6px"><button class="textlink" data-act="loadPlan">Eredeti terv visszaállítása</button></div>
     </div>`;
 }
 
@@ -1200,7 +1243,7 @@ app.addEventListener('click', e => {
       startWorkout(S, day); animate = true; break;
     case 'newDay': {
       S.plan.push({ id: Math.random().toString(36).slice(2), name: `Új edzés ${S.plan.length + 1}`, exercises: [] });
-      persist(); view = { tab: 'terv', exercise: null }; render(true);
+      persist(); view = { tab: 'terv', exercise: null, openDay: S.plan.length - 1 }; render(true);
       const inp = app.querySelectorAll('input[data-plan="day"]'), last = inp[inp.length - 1];
       if (last) { last.scrollIntoView({ block: 'center' }); last.focus(); last.select(); }
       toast('Nevezd el, és add hozzá a gyakorlatokat');
@@ -1223,6 +1266,12 @@ app.addEventListener('click', e => {
         if (!yes) return; S.current.exercises.splice(ex, 1); persist(); render();
       });
       return; }
+    case 'showAddEx': {
+      document.getElementById('addExBtn').hidden = true;
+      const box = document.getElementById('addExBox'); box.hidden = false; box.classList.add('fresh');
+      document.getElementById('newEx').focus();
+      return;
+    }
     case 'addEx': addExerciseToCurrent(S, document.getElementById('newEx').value); break;
     case 'finish': {
       const id = S.current && S.current.id;
@@ -1243,13 +1292,13 @@ app.addEventListener('click', e => {
         if (!yes) return; S.workouts = S.workouts.filter(w => w.id !== b.dataset.id); persist(); render(); toast('Törölve');
       });
       return;
-    case 'addDay': S.plan.push({ id: Math.random().toString(36).slice(2), name: `Új nap ${S.plan.length + 1}`, exercises: [] }); break;
+    case 'addDay': view.openDay = S.plan.length; S.plan.push({ id: Math.random().toString(36).slice(2), name: `Új nap ${S.plan.length + 1}`, exercises: [] }); break;
     case 'delDay': {
       const card = b.closest('.daycard');
       ask(`Törlöd: „${S.plan[day].name}”?`, 'Kikerül a tervből. Az eddigi eredményeid az Előzményekben megmaradnak.', 'Törlés').then(yes => {
       if (!yes) return;
       const remove = () => {
-        S.plan.splice(day, 1);
+        S.plan.splice(day, 1); view.openDay = null;
         if (day < S.nextDay) S.nextDay--;
         if (S.nextDay >= S.plan.length || S.nextDay < 0) S.nextDay = 0;
         persist(); render(); toast('Edzés törölve');
@@ -1316,6 +1365,17 @@ app.addEventListener('click', e => {
       });
       return;
     }
+    case 'sub': {
+      if (view.sub === b.dataset.sub) return;
+      view.sub = b.dataset.sub;
+      app.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b));
+      const prog = renderProgress(), tmp = document.createElement('div'); tmp.innerHTML = prog;
+      const sb = app.querySelector('.subbody'); sb.replaceWith(tmp.querySelector('.subbody'));
+      const nb = app.querySelector('.subbody'); [...nb.children].forEach((c, i) => c.style.setProperty('--i', i));
+      nb.classList.add('subin'); countUp();
+      return;
+    }
+    case 'toggleDay': view.openDay = view.openDay === day ? null : day; render(); return;
     case 'export': exportData(); return;
     case 'import': document.getElementById('importFile').click(); return;
   }
